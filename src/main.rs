@@ -136,8 +136,14 @@ fn get_tls_client_config() -> Arc<ClientConfig> {
     root_store.add_parsable_certificates(
         rustls_native_certs::load_native_certs().expect("Failed to load platform certificates."),
     );
-    let client_config = ClientConfig::builder()
-        .with_root_certificates(root_store)
-        .with_no_client_auth();
+    let client_config = ClientConfig::builder_with_provider(
+        rustls::crypto::CryptoProvider::get_default()
+            .expect("Default CryptoProvider missing")
+            .clone(),
+    )
+    .with_safe_default_protocol_versions()
+    .expect("Error configuring TLS protocol versions")
+    .with_root_certificates(root_store)
+    .with_no_client_auth();
     Arc::new(client_config)
 }
